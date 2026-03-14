@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy - Flow Auto Prompter</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #1a1a1a;
+            --primary: #8AB4F8;
+            --text: #e8eaed;
+            --text-muted: #9aa0a6;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            text-align: center;
+            padding: 4rem 2rem 2rem;
+            background: linear-gradient(180deg, rgba(26,26,26,1) 0%, rgba(10,10,10,1) 100%);
+            border-bottom: 1px solid #333;
+        }
+        h1 {
+            color: var(--primary);
+            margin: 0;
+        }
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+        .policy-section {
+            background-color: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #333;
+            margin-bottom: 2rem;
+        }
+        h2 {
+            color: #fff;
+            margin-top: 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 0.5rem;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 2rem;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            border-top: 1px solid #333;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Privacy Policy</h1>
+        <p style="color: var(--text-muted)">Last updated: March 14, 2026</p>
+    </header>
+
+    <main>
+        <a href="index.html" class="back-link">← Back to Home</a>
+        
+        <div class="policy-section">
+            <h2>Introduction</h2>
+            <p>Flow Auto Prompter ("we", "our", or "the extension") respects your privacy. This extension is designed specifically to automate prompt entry and image downloading on Google Labs Flow. It is built with a focus on running entirely locally within your browser.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>1. Data Collection</h2>
+            <p>We do not collect, transmit, store, or view any of your personal data. Specifically:</p>
+            <ul>
+                <li>We do <strong>not</strong> collect your prompts.</li>
+                <li>We do <strong>not</strong> collect or view your generated images.</li>
+                <li>We do <strong>not</strong> monitor your browsing history across other sites.</li>
+                <li>We do <strong>not</strong> collect analytical data or usage telemetry.</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>2. Processing of Information</h2>
+            <p>All operations performed by the extension happen strictly locally on your machine. When you enter text into the extension's side panel, it is temporarily held in memory solely to paste it into the Flow web interface. None of this text ever leaves your computer.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>3. Permissions Required</h2>
+            <p>The extension requires specific permissions to function solely on the targeted site:</p>
+            <ul>
+                <li><strong>activeTab / Host permissions:</strong> Only requested for `labs.google/fx/tools/flow` to allow the script to interact with the input fields and buttons on that page alone.</li>
+                <li><strong>Downloads:</strong> Requested solely to save generated images directly from the page to your local hard drive upon your command.</li>
+            </ul>
+        </div>
+
+        <div class="policy-section">
+            <h2>4. Third-Party Services</h2>
+            <p>This extension interacts with Google's Flow platform on your behalf, using your logged-in session. Your use of Google Flow is governed by Google's Privacy Policy and Terms of Service. We are not affiliated with Google.</p>
+        </div>
+
+        <div class="policy-section">
+            <h2>5. Contact</h2>
+            <p>If you have any questions or concerns regarding this Privacy Policy, please contact us via the Chrome Web Store support page for this item.</p>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Flow Auto Prompter</p>
+    </footer>
+</body>
+</html>
