@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flow Auto Prompter</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-logo">
+        <div class="logo-orb"></div>
+        <div class="header-text">
+          <span class="header-title">Flow Auto Prompter</span>
+          <span class="header-subtitle">Batch Image Generator</span>
+        </div>
+      </div>
+      <div id="status-dot" class="status-dot idle" title="Extension Status"></div>
+    </header>
+
+    <!-- Connection indicator -->
+    <div id="connection-banner" class="connection-banner disconnected">
+      <span class="conn-icon">⚠️</span>
+      <span id="conn-text">Navigate to a Flow project page to begin</span>
+    </div>
+
+    <!-- Prompt Section -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-icon">✏️</span>
+        <label class="section-label" for="prompt-input">Prompts</label>
+        <span class="section-hint">one per line</span>
+        <button id="clear-btn" class="btn-ghost btn-sm" title="Clear all prompts">Clear</button>
+      </div>
+      <textarea
+        id="prompt-input"
+        class="prompt-textarea"
+        placeholder="Enter prompts here, one per line:&#10;&#10;a red apple on a wooden table&#10;a futuristic city at night&#10;a wolf howling at the moon"
+        spellcheck="false"
+      ></textarea>
+      <div class="textarea-footer">
+        <span id="prompt-count" class="prompt-count">0 prompts</span>
+        <span class="prompt-tip">Each line = 1 generation</span>
+      </div>
+    </section>
+
+    <!-- Options Section -->
+    <section class="section">
+      <div class="section-header">
+        <span class="section-icon">⚙️</span>
+        <span class="section-label">Options</span>
+      </div>
+
+      <div class="options-grid">
+
+        <label class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-title">Upscale Images</span>
+            <span class="toggle-desc">Click upscale after each generation</span>
+          </div>
+          <div class="toggle-switch">
+            <input type="checkbox" id="opt-upscale" />
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </div>
+        </label>
+
+        <label class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-title">Auto Download</span>
+            <span class="toggle-desc">Download each image automatically</span>
+          </div>
+          <div class="toggle-switch">
+            <input type="checkbox" id="opt-download" checked />
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </div>
+        </label>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span class="toggle-title">Between Prompts Delay</span>
+            <span class="slider-value" id="delay-value">5 sec</span>
+          </div>
+          <input type="range" id="opt-delay" class="slider" min="2" max="30" value="5" step="1" />
+          <div class="slider-labels">
+            <span>Fast (2s)</span>
+            <span>Safe (30s)</span>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span class="toggle-title">Generation Wait</span>
+            <span class="slider-value" id="gen-wait-value">90 sec</span>
+          </div>
+          <input type="range" id="opt-gen-wait" class="slider" min="30" max="180" value="90" step="10" />
+          <div class="slider-labels">
+            <span>30s</span>
+            <span>3 min</span>
+          </div>
+        </div>
+
+        <div class="number-row">
+          <div class="toggle-info">
+            <span class="toggle-title">Images Per Prompt</span>
+            <span class="toggle-desc">How many images to process each round</span>
+          </div>
+          <select id="opt-img-count" class="select-box">
+            <option value="1">1 image</option>
+            <option value="2">2 images</option>
+            <option value="4" selected>All images</option>
+          </select>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls">
+      <button id="start-btn" class="btn-primary" disabled>
+        <span class="btn-icon">▶</span>
+        <span>Start Processing</span>
+      </button>
+      <button id="stop-btn" class="btn-danger" disabled>
+        <span class="btn-icon">■</span>
+        <span>Stop</span>
+      </button>
+    </section>
+
+    <!-- Progress Section -->
+    <section class="section progress-section" id="progress-section" style="display:none">
+      <div class="progress-header">
+        <span class="section-label" id="progress-label">Processing 0 / 0</span>
+        <span id="progress-pct" class="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+      </div>
+    </section>
+
+    <!-- Log Section -->
+    <section class="section log-section">
+      <div class="section-header">
+        <span class="section-icon">📋</span>
+        <span class="section-label">Activity Log</span>
+        <button id="clear-log-btn" class="btn-ghost btn-sm">Clear</button>
+      </div>
+      <div id="log-output" class="log-output">
+        <div class="log-entry log-info">🚀 Flow Auto Prompter ready. Open a Flow project to start.</div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
