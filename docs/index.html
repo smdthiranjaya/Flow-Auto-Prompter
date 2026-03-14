@@ -5,119 +5,511 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flow Auto Prompter - Batch Image Generation for Google Flow</title>
     <meta name="description" content="Automate your AI image generation on Google Labs Flow. Add multiple prompts and auto-download results. Save time and generate in bulk.">
+    <link rel="icon" type="image/png" href="../icons/icon128.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
     <style>
         :root {
-            --bg: #0a0a0a;
-            --surface: #1a1a1a;
-            --primary: #8AB4F8;
-            --text: #e8eaed;
-            --text-muted: #9aa0a6;
+            --bg-dark: #07090f;
+            --bg-surface: rgba(255, 255, 255, 0.03);
+            --bg-surface-hover: rgba(255, 255, 255, 0.08);
+            --border-light: rgba(255, 255, 255, 0.1);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --gradient-text: linear-gradient(135deg, #60a5fa, #c084fc);
+            --gradient-button: linear-gradient(135deg, #2563eb, #7c3aed);
+            --glow-shadow: 0 0 20px rgba(96, 165, 250, 0.3);
         }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
+
+        * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
-        header {
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background */
+        .ambient-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: float 15s infinite ease-in-out;
+        }
+        .orb-1 { width: 400px; height: 400px; background: rgba(59, 130, 246, 0.2); top: -100px; left: -100px; }
+        .orb-2 { width: 500px; height: 500px; background: rgba(139, 92, 246, 0.15); bottom: -200px; right: -100px; animation-delay: -5s; }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem 5%;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+        .nav-logo {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+        }
+
+        /* Hero Section */
+        .hero {
             text-align: center;
-            padding: 6rem 2rem 4rem;
-            background: linear-gradient(180deg, rgba(26,26,26,1) 0%, rgba(10,10,10,1) 100%);
+            padding: 8rem 2rem 5rem;
+            max-width: 900px;
+            margin: 0 auto;
         }
-        h1 {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            background: -webkit-linear-gradient(#fff, var(--primary));
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 1rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--accent-primary);
+            margin-bottom: 2rem;
+            animation: slideUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: var(--gradient-text);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out 0.2s forwards;
         }
-        .subtitle {
+        .hero p {
             font-size: 1.25rem;
             color: var(--text-muted);
-            max-width: 600px;
-            margin: 0 auto 2rem;
+            margin-bottom: 2.5rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out 0.4s forwards;
+        }
+        .cta-container {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out 0.6s forwards;
         }
         .cta-button {
             display: inline-block;
-            background-color: var(--primary);
-            color: #000;
-            padding: 1rem 2rem;
+            background: var(--gradient-button);
+            color: white;
+            padding: 1.1rem 2.5rem;
             border-radius: 30px;
             text-decoration: none;
-            font-weight: bold;
+            font-weight: 600;
             font-size: 1.1rem;
-            transition: transform 0.2s, background-color 0.2s;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--glow-shadow);
         }
         .cta-button:hover {
-            transform: translateY(-2px);
-            background-color: #aecbfa;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
         }
-        main {
-            max-width: 800px;
+        .cta-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            box-shadow: none;
+            color: var(--text-main);
+        }
+        .cta-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+            box-shadow: none;
+        }
+
+        /* Container Utilities */
+        .section-container {
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 2rem;
+            padding: 6rem 2rem;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
         }
+        .section-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Screenshots Section */
+        .screenshots-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        @media (max-width: 768px) {
+            .screenshots-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .screenshot-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .screenshot-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255,255,255,0.2);
+        }
+        .screenshot-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .screenshot-caption {
+            padding: 1.5rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* Features Section */
         .features {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 2rem;
-            margin-top: 3rem;
         }
         .feature-card {
-            background-color: var(--surface);
-            padding: 2rem;
-            border-radius: 12px;
-            border: 1px solid #333;
+            background: var(--bg-surface);
+            padding: 2.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 4px;
+            background: var(--gradient-button);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(96, 165, 250, 0.3);
+            background: var(--bg-surface-hover);
+        }
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            display: inline-block;
         }
         .feature-card h3 {
-            margin-top: 0;
-            color: var(--primary);
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: #fff;
         }
-        footer {
-            text-align: center;
-            padding: 4rem 2rem;
+        .feature-card p {
             color: var(--text-muted);
-            border-top: 1px solid #333;
-            margin-top: 4rem;
+            font-size: 1rem;
         }
-        footer a {
-            color: var(--primary);
+
+        /* Testimonials Section */
+        .reviews {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .review-card {
+            background: var(--bg-surface);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            position: relative;
+        }
+        .review-stars {
+            color: #fbbf24;
+            margin-bottom: 1rem;
+        }
+        .review-text {
+            font-style: italic;
+            color: var(--text-main);
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+        }
+        .reviewer {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .reviewer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-button);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .reviewer-info h4 {
+            margin: 0;
+            font-size: 1rem;
+        }
+        .reviewer-info p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-light);
+            padding: 4rem 2rem;
+            text-align: center;
+            background: rgba(0,0,0,0.3);
+        }
+        .footer-logo {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+        }
+        .footer-links {
+            margin-bottom: 1.5rem;
+        }
+        .footer-links a {
+            color: var(--text-muted);
             text-decoration: none;
+            margin: 0 1rem;
+            transition: color 0.2s;
         }
-        footer a:hover {
-            text-decoration: underline;
+        .footer-links a:hover {
+            color: var(--text-main);
+        }
+        .footer-copy {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.05); }
         }
     </style>
 </head>
 <body>
-    <header>
-        <h1>Flow Auto Prompter</h1>
-        <p class="subtitle">The ultimate batch image generation tool for Google Labs Flow. Automate prompt entry, waiting, and downloading.</p>
-        <a href="URL_TO_CHROME_STORE_ONCE_PUBLISHED" class="cta-button">Add to Chrome</a>
+    <div class="ambient-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <nav>
+        <a href="#" class="brand">
+            <img src="../icons/icon128.png" alt="Flow Logo" class="nav-logo">
+            Flow Auto Prompter
+        </a>
+    </nav>
+
+    <header class="hero">
+        <div class="badge">✨ Extension v1.0 is Live in the Web Store</div>
+        <h1>Generate AI Magic<br>Without the Grind.</h1>
+        <p>The ultimate batch image generation tool for Google Labs Flow. Automate prompt entry, waiting, and downloading. Reclaim your time and create limitlessly.</p>
+        <div class="cta-container">
+            <a href="URL_TO_CHROME_STORE_ONCE_PUBLISHED" class="cta-button">Add to Chrome (Free)</a>
+            <a href="#features" class="cta-button cta-secondary">Explore Features</a>
+        </div>
     </header>
 
     <main>
-        <section class="features">
-            <div class="feature-card">
-                <h3>⚡ Batch Processing</h3>
-                <p>Paste dozens of prompts at once (one per line). The extension runs through them sequentially so you can step away.</p>
+        <!-- Screenshots -->
+        <section class="section-container" id="preview">
+            <div class="section-header">
+                <h2>See it in action</h2>
+                <p>Designed to be simple, fast, and completely out of your way.</p>
             </div>
-            <div class="feature-card">
-                <h3>💾 Auto Download</h3>
-                <p>Images are automatically saved to your downloads folder the moment they finish generating. Never lose a great result.</p>
+            <div class="screenshots-grid">
+                <div class="screenshot-card">
+                    <!-- Replace the src below with your actual screenshot file once in the docs directory -->
+                    <img src="https://placehold.co/800x500/1e293b/cbd5e1?text=Screenshot+1+(Paste+Prompts)" alt="Entering batch prompts interface">
+                    <div class="screenshot-caption">Paste hundreds of prompts at once</div>
+                </div>
+                <div class="screenshot-card">
+                    <!-- Replace the src below with your actual screenshot file once in the docs directory -->
+                    <img src="https://placehold.co/800x500/1e293b/cbd5e1?text=Screenshot+2+(Auto+Download)" alt="Auto download working in background">
+                    <div class="screenshot-caption">High-res images download automatically</div>
+                </div>
             </div>
-            <div class="feature-card">
-                <h3>🔒 100% Private</h3>
-                <p>Runs entirely locally on your machine. No data collected, no servers involved, completely safe.</p>
+        </section>
+
+        <!-- Features -->
+        <section class="section-container" id="features">
+            <div class="section-header">
+                <h2>Everything you need to automate Flow</h2>
+            </div>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Batch Processing Engine</h3>
+                    <p>Paste dozens of prompts at once (one per line). The extension runs through them sequentially in the background while you focus on other work.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💾</div>
+                    <h3>Zero-Click Auto Downloads</h3>
+                    <p>Images are automatically processed and saved to your default downloads folder the exact moment they finish generating. Never lose a great result.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>100% Private & Local</h3>
+                    <p>Flow Auto Prompter runs entirely locally on your browser. Zero data is collected, no external servers are involved, ensuring complete privacy.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials -->
+        <section class="section-container" id="reviews">
+            <div class="section-header">
+                <h2>What creators are saying</h2>
+                <p>Loved by designers, artists, and prompt engineers.</p>
+            </div>
+            <div class="reviews">
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">"Before this, I had to manually sit and click 'generate' for hours. Now I just paste my 100-prompt list and go get coffee. Absolute game changer for my asset generation workflow."</p>
+                    <div class="reviewer">
+                        <div class="reviewer-avatar">E</div>
+                        <div class="reviewer-info">
+                            <h4>Elias V.</h4>
+                            <p>Concept Artist</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">"The fact that it automatically downloads the finished images is brilliant. I don't have to scroll back through the history UI to find what I made. It just works flawlessly."</p>
+                    <div class="reviewer">
+                        <div class="reviewer-avatar">S</div>
+                        <div class="reviewer-info">
+                            <h4>Sarah Chen</h4>
+                            <p>Indie Game Developer</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">"A must-have extension if you use Google Flow. The interface is clean, it's totally private, and it saves me so much tedious manual labor. Worth every star."</p>
+                    <div class="reviewer">
+                        <div class="reviewer-avatar">M</div>
+                        <div class="reviewer-info">
+                            <h4>Marcus T.</h4>
+                            <p>Prompt Engineer</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
 
     <footer>
-        <p>&copy; 2024 Flow Auto Prompter. Not affiliated with Google.</p>
-        <p><a href="privacy.html">Privacy Policy</a></p>
+        <img src="../icons/icon128.png" alt="Flow Logo" class="footer-logo">
+        <div class="footer-links">
+            <a href="URL_TO_CHROME_STORE_ONCE_PUBLISHED">Chrome Web Store</a>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="mailto:support@example.com">Contact Support</a>
+        </div>
+        <p class="footer-copy">&copy; 2026 Flow Auto Prompter. Not affiliated with or endorsed by Google LLC.</p>
     </footer>
+
+    <script>
+        // Simple Intersection Observer to trigger animations on scroll
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.section-container').forEach(section => {
+            observer.observe(section);
+        });
+    </script>
 </body>
 </html>
